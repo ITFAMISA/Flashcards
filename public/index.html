@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards Generator AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container-fluid bg-gradient-primary min-vh-100">
+        <div class="container py-5">
+            <!-- Header -->
+            <div class="row justify-content-center mb-4">
+                <div class="col-lg-8 text-center">
+                    <div class="card shadow-lg border-0 rounded-lg mb-4">
+                        <div class="card-header bg-primary text-white py-4">
+                            <h1 class="display-6 mb-0">
+                                <i class="fas fa-brain me-3"></i>
+                                Flashcards Generator AI
+                            </h1>
+                            <p class="lead mb-0">Genera tarjetas de estudio inteligentes con IA</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <!-- Formulario de Generación -->
+                    <div class="card shadow-lg border-0 rounded-lg mb-4" id="generatorCard">
+                        <div class="card-body p-4">
+                            <form id="flashcardForm">
+                                <div class="row">
+                                    <div class="col-md-12 mb-3">
+                                        <label for="topic" class="form-label h6">
+                                            <i class="fas fa-book me-2 text-primary"></i>
+                                            Tema de Estudio
+                                        </label>
+                                        <input 
+                                            type="text" 
+                                            class="form-control form-control-lg" 
+                                            id="topic" 
+                                            placeholder="Ej: Anatomía humana, Historia de México, Química Orgánica..."
+                                            required
+                                        >
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="difficulty" class="form-label h6">
+                                            <i class="fas fa-signal me-2 text-warning"></i>
+                                            Dificultad
+                                        </label>
+                                        <select class="form-select form-select-lg" id="difficulty">
+                                            <option value="easy">Fácil - Conceptos básicos</option>
+                                            <option value="medium" selected>Medio - Nivel intermedio</option>
+                                            <option value="hard">Difícil - Análisis avanzado</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="count" class="form-label h6">
+                                            <i class="fas fa-hashtag me-2 text-info"></i>
+                                            Número de Flashcards
+                                        </label>
+                                        <select class="form-select form-select-lg" id="count">
+                                            <option value="10">10 tarjetas</option>
+                                            <option value="15">15 tarjetas</option>
+                                            <option value="20" selected>20 tarjetas</option>
+                                            <option value="30">30 tarjetas</option>
+                                            <option value="50">50 tarjetas</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary btn-lg" id="generateBtn">
+                                        <i class="fas fa-magic me-2"></i>
+                                        Generar Flashcards
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Loading -->
+                    <div id="loadingSection" class="card shadow-lg border-0 rounded-lg mb-4" style="display: none;">
+                        <div class="card-body text-center py-5">
+                            <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <h5>Generando tus flashcards...</h5>
+                            <p class="text-muted">La IA está creando preguntas personalizadas para tu tema</p>
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resultado -->
+                    <div id="resultSection" class="card shadow-lg border-0 rounded-lg mb-4" style="display: none;">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-check-circle me-2"></i>
+                                ¡Flashcards Generadas Exitosamente!
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <button class="btn btn-primary btn-lg w-100" id="studyBtn">
+                                        <i class="fas fa-play me-2"></i>
+                                        Empezar a Estudiar
+                                    </button>
+                                </div>
+                                <div class="col-md-6">
+                                    <a id="downloadLink" class="btn btn-outline-primary btn-lg w-100" href="#" download>
+                                        <i class="fas fa-download me-2"></i>
+                                        Descargar JSON
+                                    </a>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outline-secondary" onclick="resetApp()">
+                                <i class="fas fa-plus me-2"></i>
+                                Crear Nuevas Flashcards
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Error -->
+                    <div id="errorSection" class="card shadow-lg border-0 rounded-lg mb-4" style="display: none;">
+                        <div class="card-body">
+                            <div class="alert alert-danger" role="alert">
+                                <h5 class="alert-heading">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Error al Generar Flashcards
+                                </h5>
+                                <p id="errorMessage" class="mb-0"></p>
+                                <hr>
+                                <button type="button" class="btn btn-outline-danger" onclick="resetApp()">
+                                    <i class="fas fa-redo me-2"></i>
+                                    Intentar de Nuevo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área de Estudio -->
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div id="studyArea" class="card shadow-lg border-0 rounded-lg" style="display: none;">
+                        <div class="card-header bg-info text-white">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-graduation-cap me-2"></i>
+                                        Modo Estudio
+                                    </h5>
+                                </div>
+                                <div class="col-auto">
+                                    <span id="progressText" class="badge bg-light text-dark">1 / 20</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body p-5">
+                            <div id="flashcard" class="flashcard-container">
+                                <div class="flashcard" id="flashcardElement">
+                                    <div class="flashcard-front">
+                                        <div class="flashcard-content">
+                                            <h4 id="flashcardQuestion">Pregunta aparecerá aquí</h4>
+                                            <p class="text-muted mt-3">
+                                                <i class="fas fa-mouse-pointer me-2"></i>
+                                                Haz clic para ver la respuesta
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="flashcard-back">
+                                        <div class="flashcard-content">
+                                            <h5 class="text-primary mb-3">Respuesta:</h5>
+                                            <p id="flashcardAnswer">Respuesta aparecerá aquí</p>
+                                            <p class="text-muted mt-3">
+                                                <i class="fas fa-mouse-pointer me-2"></i>
+                                                Haz clic para volver a la pregunta
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-4">
+                                    <button class="btn btn-outline-secondary w-100" id="prevBtn" disabled>
+                                        <i class="fas fa-chevron-left me-2"></i>
+                                        Anterior
+                                    </button>
+                                </div>
+                                <div class="col-4 text-center">
+                                    <button class="btn btn-outline-info" onclick="resetApp()">
+                                        <i class="fas fa-home me-2"></i>
+                                        Inicio
+                                    </button>
+                                </div>
+                                <div class="col-4">
+                                    <button class="btn btn-primary w-100" id="nextBtn">
+                                        Siguiente
+                                        <i class="fas fa-chevron-right ms-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
